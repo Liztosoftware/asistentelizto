@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Pregúntale a Lizto · Asistente virtual</title>
+<meta name="description" content="Asistente virtual de Lizto Software: pregunta cómo hacer algo en el sistema y recibe el paso a paso.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --azul: #111111; --azul-osc: #3a3a3a; --azul-suave: #efefef; --sobre: #ffffff;
+  --tinta: #111111; --tinta-2: #4b4b4b; --tenue: #7a7a7a;
+  --fondo: #f6f6f6; --superficie: #ffffff; --linea: #e2e2e2;
+  --wa: #1fa855; --wa-osc: #178a45;
+  --radio: 14px;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --azul: #f2f2f2; --azul-osc: #d0d0d0; --azul-suave: #2a2a2a; --sobre: #111111;
+    --tinta: #f2f2f2; --tinta-2: #c4c4c4; --tenue: #8f8f8f;
+    --fondo: #121212; --superficie: #1c1c1c; --linea: #333333;
+    --wa: #25c264; --wa-osc: #3ad17a;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --azul: #f2f2f2; --azul-osc: #d0d0d0; --azul-suave: #2a2a2a; --sobre: #111111;
+  --tinta: #f2f2f2; --tinta-2: #c4c4c4; --tenue: #8f8f8f;
+  --fondo: #121212; --superficie: #1c1c1c; --linea: #333333;
+  --wa: #25c264; --wa-osc: #3ad17a;
+  color-scheme: dark;
+}
+:root { box-sizing: border-box; padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area-inset-bottom, 0px); }
+html { scroll-padding-top: env(safe-area-inset-top, 0px); }
+*, *::before, *::after { box-sizing: inherit; }
+body { margin: 0; background: var(--fondo); color: var(--tinta); font-family: 'Poppins', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; font-size: 15px; line-height: 1.6; }
+a { color: var(--azul); }
+button { font-family: inherit; }
+:focus-visible { outline: 3px solid var(--azul); outline-offset: 2px; }
+
+.barra { background: var(--superficie); border-bottom: 1px solid var(--linea); }
+.barra-in { max-width: 760px; margin: 0 auto; padding: 14px 20px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.marca { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 20px; color: var(--tinta); }
+.marca svg { width: 26px; height: 26px; }
+.marca small { font-weight: 500; font-size: 13px; color: var(--tenue); margin-left: 4px; }
+.barra a.wa-mini { font-size: 13px; font-weight: 600; color: var(--wa); text-decoration: none; white-space: nowrap; }
+
+main { max-width: 760px; margin: 0 auto; padding: 28px 20px 140px; }
+.saludo h1 { font-size: clamp(26px, 5vw, 34px); line-height: 1.2; margin: 0 0 8px; letter-spacing: -0.01em; }
+.saludo p { margin: 0 0 20px; color: var(--tinta-2); max-width: 60ch; }
+
+.temas { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; }
+.tema { background: var(--superficie); border: 1px solid var(--linea); color: var(--tinta); border-radius: 999px; padding: 7px 14px; font-size: 13.5px; cursor: pointer; }
+.tema:hover { border-color: var(--azul); color: var(--azul); }
+.tema.activo { background: var(--azul); border-color: var(--azul); color: var(--sobre); }
+.lista-temas { background: var(--superficie); border: 1px solid var(--linea); border-radius: var(--radio); margin: 12px 0 4px; overflow: hidden; }
+.lista-temas[hidden] { display: none; }
+.lista-temas button { display: block; width: 100%; text-align: left; background: none; border: 0; border-bottom: 1px solid var(--linea); padding: 12px 16px; color: var(--tinta); font-size: 14.5px; cursor: pointer; }
+.lista-temas button:last-child { border-bottom: 0; }
+.lista-temas button:hover { background: var(--azul-suave); }
+
+.conversacion { display: flex; flex-direction: column; gap: 14px; margin-top: 22px; }
+.burbuja { max-width: 92%; padding: 12px 16px; border-radius: 16px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.burbuja.yo { align-self: flex-end; background: var(--azul); color: var(--sobre); border-bottom-right-radius: 4px; }
+.burbuja.ia { align-self: flex-start; background: var(--superficie); border: 1px solid var(--linea); border-bottom-left-radius: 4px; }
+.burbuja.ia a { word-break: break-all; }
+.burbuja .fuente { display: block; margin-top: 8px; font-size: 12.5px; color: var(--tenue); white-space: normal; }
+.escribiendo { color: var(--tenue); font-style: italic; }
+
+.ayuda { align-self: stretch; background: var(--superficie); border: 1px solid var(--linea); border-left: 4px solid var(--azul); border-radius: var(--radio); padding: 16px 18px; white-space: normal; }
+.ayuda h2 { font-size: 16px; margin: 0 0 6px; }
+.ayuda p { margin: 0 0 12px; color: var(--tinta-2); font-size: 14px; }
+.ayuda .acciones { display: flex; flex-wrap: wrap; gap: 10px; }
+.btn-wa { display: inline-flex; align-items: center; gap: 8px; background: var(--wa); color: #fff; text-decoration: none; font-weight: 600; padding: 10px 16px; border-radius: 10px; font-size: 14px; }
+.btn-wa:hover { background: var(--wa-osc); }
+.btn-wa svg { width: 18px; height: 18px; }
+.btn-sec { display: inline-flex; align-items: center; gap: 8px; background: var(--azul-suave); color: var(--azul); border: 0; font-weight: 600; padding: 10px 16px; border-radius: 10px; font-size: 14px; cursor: pointer; text-decoration: none; }
+.correo-plantilla { margin-top: 12px; background: var(--fondo); border: 1px dashed var(--linea); border-radius: 10px; padding: 10px 12px; font-size: 13.5px; white-space: pre-wrap; }
+.correo-plantilla[hidden] { display: none; }
+
+.compositor { position: fixed; left: 0; right: 0; bottom: 0; background: linear-gradient(to top, var(--fondo) 70%, transparent); padding: 18px 16px calc(16px + env(safe-area-inset-bottom, 0px)); }
+.compositor-in { max-width: 760px; margin: 0 auto; display: flex; gap: 8px; align-items: flex-end; background: var(--superficie); border: 1px solid var(--linea); border-radius: 18px; padding: 8px 8px 8px 16px; box-shadow: 0 6px 24px rgba(0,0,0,.08); }
+.compositor textarea { flex: 1; border: 0; resize: none; background: transparent; color: var(--tinta); font: inherit; font-size: 15px; max-height: 140px; min-height: 26px; padding: 8px 0; }
+.compositor textarea:focus { outline: none; }
+.compositor-in:focus-within { border-color: var(--azul); }
+.enviar { background: var(--azul); color: var(--sobre); border: 0; border-radius: 12px; height: 42px; padding: 0 18px; font-weight: 600; font-size: 14px; cursor: pointer; flex-shrink: 0; }
+.enviar:hover { background: var(--azul-osc); }
+.enviar:disabled { opacity: .55; cursor: default; }
+.nota-pie { max-width: 760px; margin: 8px auto 0; text-align: center; font-size: 12px; color: var(--tenue); }
+.aviso { font-size: 13px; color: var(--tenue); margin-top: 6px; }
+@media (max-width: 520px) { main { padding-top: 20px; } .marca small { display: none; } }
+@media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; } }
+
+.chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; white-space: normal; }
+.chip-q { background: var(--azul-suave); color: var(--tinta); border: 1px solid var(--linea); border-radius: 999px; padding: 6px 12px; font-size: 13px; cursor: pointer; text-align: left; }
+.chip-q:hover { border-color: var(--azul); }
+.sugerencias h2 { font-size: 14px; font-weight: 600; margin: 18px 0 0; color: var(--tinta-2); }
+.util { display: flex; align-items: center; gap: 8px; margin-top: 12px; font-size: 13px; color: var(--tenue); white-space: normal; flex-wrap: wrap; }
+.util button { background: var(--superficie); border: 1px solid var(--linea); color: var(--tinta); border-radius: 999px; padding: 4px 12px; font-size: 13px; cursor: pointer; }
+.util button:hover { border-color: var(--azul); }
+.relacionadas { margin-top: 10px; font-size: 13px; color: var(--tenue); white-space: normal; }
+.puntos span { display: inline-block; width: 6px; height: 6px; margin: 0 2px; border-radius: 50%; background: var(--tenue); animation: salto 1s infinite; }
+.puntos span:nth-child(2) { animation-delay: .15s; } .puntos span:nth-child(3) { animation-delay: .3s; }
+@keyframes salto { 0%, 80%, 100% { opacity: .3; } 40% { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .puntos span { animation: none; } }
+</style>
+</head>
+<body>
+<header class="barra">
+  <div class="barra-in">
+    <div class="marca">
+      <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="2.5" y="2.5" width="19" height="19" rx="4" stroke="currentColor" stroke-width="2"/><path d="M7.5 12.3l3 3 6-6.3" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      Lizto <small>Pregúntale a Lizto · asistente virtual</small>
+    </div>
+    <a class="wa-mini" id="waTop" href="#" target="_blank" rel="noopener noreferrer">WhatsApp soporte</a>
+  </div>
+</header>
+
+<main>
+  <section class="saludo">
+    <h1>¿Qué necesitas hacer en Lizto?</h1>
+    <p>Escribe tu pregunta como se la harías a una persona. Te damos el paso a paso con nuestras guías, o elige un tema para explorar.</p>
+  </section>
+
+  <div class="temas" id="temas" role="list"></div>
+  <div class="lista-temas" id="listaTemas" hidden></div>
+
+  <div class="sugerencias" id="sugerencias">
+    <h2>Preguntas frecuentes</h2>
+    <div class="chips" id="chipsInicio"></div>
+  </div>
+
+  <div class="conversacion" id="conversacion" aria-live="polite"></div>
+</main>
+
+<div class="compositor">
+  <div class="compositor-in">
+    <textarea id="pregunta" rows="1" placeholder="Ej: ¿Cómo anulo una factura electrónica?" aria-label="Escribe tu pregunta"></textarea>
+    <button class="enviar" id="btnEnviar">Preguntar</button>
+  </div>
+  <div class="nota-pie">Respuestas tomadas de las guías oficiales de Lizto. Si algo no te funciona, escríbenos por WhatsApp.</div>
+</div>
+
+<script>
+/* ===================== CONFIGURACIÓN ===================== */
+const WHATSAPP = '573187601559';          // con indicativo, sin + ni espacios
+const WHATSAPP_VISIBLE = '318 760 1559';
+const CORREO = 'ayuda@soportelizto.co';
+const PREGUNTAS_FRECUENTES = [
+  '¿Cómo anulo una factura electrónica?',
+  '¿Cómo cobro con dos medios de pago?',
+  '¿Cómo agendo una cita?',
+  '¿Cómo le pago a un especialista?',
+  '¿Cómo creo un producto?',
+  '¿Cómo cambio mi contraseña?'
+];
+/* ========================================================= */
+
+let BASE = [];
+const $ = id => document.getElementById(id);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const enlazar = s => esc(s).replace(/\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)/g, '<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>').replace(/(^|[\s(])(https?:\/\/[^\s<)]+)/g, '$1<a href="$2" target="_blank" rel="noopener noreferrer">$2</a>').replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+const norm = t => (t || '').toString().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+const linkWA = txt => 'https://wa.me/' + WHATSAPP + (txt ? '?text=' + encodeURIComponent(txt) : '');
+$('waTop').href = linkWA('Hola, necesito ayuda con Lizto.');
+
+/* ---------- Motor de búsqueda ---------- */
+const VACIAS = new Set(('como cómo para que qué los las del una uno unos unas con por puedo puede hago hace hacer quiero necesito cual cuál donde dónde esto este esta estos estas ese esa sistema lizto ayuda tengo tiene pasos paso favor sobre mis tus sus nos les por porque cuando cuándo hay ser estar esta está algo alguna algun algún mas más muy ya aun aún todo toda todos todas entre desde hasta sin ver saber quisiera podria podría debo deberia debería cuanto cuánto cuanta cuánta hola buenas buenos dias días tardes noches gracias').split(' ').map(norm));
+const SINONIMOS = [
+  ['anular', 'cancelar', 'borrar', 'eliminar', 'reversar', 'devolver', 'nota credito'],
+  ['factura', 'facturar', 'facturacion', 'recibo', 'comprobante'],
+  ['venta', 'ventas', 'vender', 'vendi', 'vendido', 'vendidos', 'ingresos'],
+  ['hoy', 'diario', 'resumen', 'cierre'],
+  ['crear', 'creo', 'nuevo', 'nueva', 'agregar', 'anadir', 'registrar'],
+  ['cobrar', 'cobro', 'pagar', 'pago', 'abonar', 'abono'],
+  ['especialista', 'estilista', 'barbero', 'manicurista', 'colaborador', 'empleado', 'profesional', 'peluquero'],
+  ['cita', 'reserva', 'agendar', 'agenda', 'turno', 'agendamiento'],
+  ['inventario', 'stock', 'existencias', 'cantidad', 'cantidades'],
+  ['producto', 'productos', 'articulo', 'mercancia'],
+  ['contrasena', 'clave', 'password', 'olvide', 'recuperar', 'restablecer'],
+  ['usuario', 'usuarios', 'acceso', 'cuenta'],
+  ['comision', 'comisiones', 'participacion', 'participaciones', 'liquidacion'],
+  ['medio', 'metodo', 'forma', 'nequi', 'daviplata', 'tarjeta', 'efectivo', 'transferencia'],
+  ['bono', 'bonos', 'gift', 'regalo', 'anticipo'],
+  ['plan', 'planes', 'paquete', 'paquetes'],
+  ['sede', 'sucursal', 'local', 'negocio'],
+  ['informe', 'reporte', 'reportes', 'informes', 'estadistica'],
+  ['whatsapp', 'wpp', 'whats', 'mensajes'],
+  ['dian', 'resolucion', 'electronica', 'electronico'],
+  ['gasto', 'gastos', 'egreso', 'egresos', 'salida'],
+  ['credito', 'creditos', 'fiado', 'deuda', 'cuotas'],
+  ['celular', 'telefono', 'movil', 'app', 'aplicativo', 'iphone', 'android'],
+  ['horario', 'horarios', 'hora', 'horas', 'bloquear', 'bloqueo'],
+  ['precio', 'precios', 'valor', 'costo', 'costos', 'tarifa']
+].map(g => g.map(norm));
+const GRUPO = new Map();
+SINONIMOS.forEach((g, i) => g.forEach(w => { GRUPO.set(w, i); GRUPO.set(raiz(w), i); }));
+function raiz(w) {
+  if (w.length <= 4) return w;
+  let s = w.replace(/(ciones|cion)$/, '');
+  if (s.length > 4) s = s.replace(/(es|s)$/, '');
+  if (s.length > 5) s = s.replace(/(ando|iendo|ados|adas|idos|idas|aron|amos|ado|ada|ido|ida|ar|er|ir|as|an|en|os|o|a|e)$/, '');
+  else if (s.length > 4) s = s.replace(/(ar|er|ir|o|a|e)$/, '');
+  return s;
+}
+function palabras(t) { return norm(t).split(/[^a-z0-9]+/).filter(w => w.length >= 3 && !VACIAS.has(w)); }
+function lev1(a, b) {
+  if (Math.abs(a.length - b.length) > 1) return false;
+  let i = 0, j = 0, dif = 0;
+  while (i < a.length && j < b.length) {
+    if (a[i] === b[j]) { i++; j++; continue; }
+    if (++dif > 1) return false;
+    if (a.length > b.length) i++; else if (b.length > a.length) j++; else { i++; j++; }
+  }
+  return dif + (a.length - i) + (b.length - j) <= 1;
+}
+let INDICE = [];
+function indexar() {
+  INDICE = BASE.map(r => {
+    const t = palabras(r.t), c = palabras(r.c), m = palabras(r.m);
+    return { r, t: new Set(t.map(raiz)), c: new Set(c.map(raiz)), m: new Set(m.map(raiz)), tn: norm(r.t) };
+  });
+}
+function expandir(p) {
+  const out = new Set([raiz(p)]);
+  const g = GRUPO.get(p) ?? GRUPO.get(raiz(p));
+  if (g !== undefined) SINONIMOS[g].forEach(s => s.split(' ').forEach(x => out.add(raiz(x))));
+  return out;
+}
+function puntuar(consulta) {
+  const ps = palabras(consulta);
+  if (!ps.length) return [];
+  const qn = norm(consulta);
+  return INDICE.map(x => {
+    let s = 0, aciertos = 0;
+    const enTitulo = new Set();
+    ps.forEach(p => {
+      const variantes = expandir(p);
+      let mejor = 0;
+      variantes.forEach(v => {
+        const directo = v === raiz(p);
+        const peso = directo ? 1 : 0.6;
+        if (x.t.has(v)) { mejor = Math.max(mejor, 4 * peso); enTitulo.add(v); }
+        else if (x.c.has(v)) mejor = Math.max(mejor, 2 * peso);
+        else if (x.m.has(v)) mejor = Math.max(mejor, 1.2 * peso);
+      });
+      if (!mejor && p.length >= 5) {
+        for (const w of x.t) if (lev1(w, raiz(p))) { mejor = 2.5; break; }
+        if (!mejor) for (const w of x.m) if (w.length >= 5 && lev1(w, raiz(p))) { mejor = 0.8; break; }
+      }
+      if (mejor) aciertos++;
+      s += mejor;
+    });
+    if (qn.length > 8 && x.tn.includes(qn.replace(/[¿?¡!.]/g, '').trim())) s += 5;
+    if (x.t.size) s += 2.5 * (enTitulo.size / x.t.size);
+    s *= 0.5 + 0.5 * (aciertos / ps.length);
+    return { r: x.r, s };
+  }).filter(x => x.s > 0).sort((a, b) => b.s - a.s);
+}
+
+/* ---------- Interfaz ---------- */
+let temaAbierto = null;
+function pintarTemas() {
+  const cats = [...new Set(BASE.map(r => r.c))].sort((a, b) => a.localeCompare(b, 'es'));
+  $('temas').innerHTML = '';
+  cats.forEach(c => {
+    const b = document.createElement('button');
+    b.className = 'tema'; b.textContent = c; b.setAttribute('role', 'listitem');
+    b.onclick = () => abrirTema(c, b);
+    $('temas').appendChild(b);
+  });
+  $('chipsInicio').innerHTML = '';
+  PREGUNTAS_FRECUENTES.forEach(q => {
+    const b = document.createElement('button'); b.className = 'chip-q'; b.textContent = q;
+    b.onclick = () => enviar(q);
+    $('chipsInicio').appendChild(b);
+  });
+}
+function abrirTema(c, btn) {
+  const lista = $('listaTemas');
+  document.querySelectorAll('.tema').forEach(x => x.classList.remove('activo'));
+  if (temaAbierto === c) { temaAbierto = null; lista.hidden = true; return; }
+  temaAbierto = c; btn.classList.add('activo');
+  lista.innerHTML = '';
+  BASE.filter(r => r.c === c).sort((a, b) => a.t.localeCompare(b.t, 'es')).forEach(r => {
+    const b = document.createElement('button');
+    b.textContent = r.t;
+    b.onclick = () => { lista.hidden = true; temaAbierto = null; btn.classList.remove('activo'); burbuja('yo', r.t); responderGuia(r, ''); };
+    lista.appendChild(b);
+  });
+  lista.hidden = false;
+}
+function burbuja(tipo, texto) {
+  const d = document.createElement('div');
+  d.className = 'burbuja ' + tipo;
+  d.textContent = texto;
+  $('conversacion').appendChild(d);
+  return d;
+}
+function bajar() { window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' }); }
+const minus = t => t ? t.charAt(0).toLowerCase() + t.slice(1) : t;
+const AL_AZAR = a => a[Math.floor(Math.random() * a.length)];
+
+function responderGuia(r, pregunta, otras = []) {
+  const d = burbuja('ia', '');
+  const intro = AL_AZAR(['¡Claro! Te explico: ', 'Con gusto te ayudo. ', 'Aquí tienes el paso a paso. ']);
+  d.innerHTML = '<strong>' + esc(r.t) + '</strong>\n\n' + esc(intro) + enlazar(r.m) + '<span class="fuente">📄 Guía oficial · ' + esc(r.c) + '</span>';
+  const util = document.createElement('div'); util.className = 'util';
+  util.innerHTML = '<span>¿Te sirvió esta respuesta?</span>';
+  const si = document.createElement('button'); si.textContent = '👍 Sí';
+  const no = document.createElement('button'); no.textContent = '👎 No';
+  si.onclick = () => { util.innerHTML = '<span>¡Qué bien! Si tienes otra pregunta, escríbela abajo. 😊</span>'; };
+  no.onclick = () => {
+    util.remove();
+    const resto = otras.filter(o => o.id !== r.id).slice(0, 3);
+    if (resto.length) ofrecerOpciones('Lo siento. ¿Quizás buscabas alguna de estas?', resto, pregunta, true);
+    else { burbuja('ia', 'Lo siento, no tengo otra guía sobre eso. Nuestro equipo de soporte te puede ayudar:'); tarjetaAyuda(pregunta || r.t); }
+    bajar();
+  };
+  util.append(si, no);
+  d.appendChild(util);
+  const rel = BASE.filter(x => x.c === r.c && x.id !== r.id).slice(0, 40);
+  if (rel.length) {
+    const cont = document.createElement('div'); cont.className = 'relacionadas';
+    cont.textContent = 'También te puede interesar:';
+    const chips = document.createElement('div'); chips.className = 'chips';
+    rel.sort(() => Math.random() - 0.5).slice(0, 3).forEach(x => {
+      const b = document.createElement('button'); b.className = 'chip-q'; b.textContent = x.t;
+      b.onclick = () => { burbuja('yo', x.t); responderGuia(x, x.t); bajar(); };
+      chips.appendChild(b);
+    });
+    cont.appendChild(chips); d.appendChild(cont);
+  }
+  bajar();
+}
+function ofrecerOpciones(texto, lista, pregunta, conAyuda) {
+  const d = burbuja('ia', texto);
+  const chips = document.createElement('div'); chips.className = 'chips';
+  lista.forEach(x => {
+    const b = document.createElement('button'); b.className = 'chip-q'; b.textContent = x.t;
+    b.onclick = () => { burbuja('yo', x.t); responderGuia(x, pregunta, lista); };
+    chips.appendChild(b);
+  });
+  const ninguna = document.createElement('button'); ninguna.className = 'chip-q'; ninguna.textContent = 'Ninguna de estas';
+  ninguna.onclick = () => { burbuja('yo', 'Ninguna de estas'); burbuja('ia', 'Entiendo. Nuestro equipo de soporte te puede ayudar con eso:'); tarjetaAyuda(pregunta); bajar(); };
+  chips.appendChild(ninguna);
+  d.appendChild(chips);
+  if (conAyuda) {}
+  bajar();
+}
+function tarjetaAyuda(pregunta) {
+  const d = document.createElement('div');
+  d.className = 'ayuda';
+  const plantilla = 'Nombre del negocio: \nNIT de la empresa: \nSolicitud: ' + (pregunta || '');
+  const mailto = 'mailto:' + CORREO + '?subject=' + encodeURIComponent('Solicitud - Lizto') + '&body=' + encodeURIComponent(plantilla);
+  d.innerHTML = `<h2>¿Necesitas más ayuda?</h2>
+    <p>Escríbenos al chat de soporte por WhatsApp al <b>${WHATSAPP_VISIBLE}</b> y te atendemos. Si quieres hacer una solicitud, envíala al correo <b>${esc(CORREO)}</b> con el nombre del negocio, el NIT de la empresa y tu solicitud.</p>
+    <div class="acciones">
+      <a class="btn-wa" href="${linkWA('Hola, necesito ayuda con Lizto: ' + (pregunta || ''))}" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.1.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.2-.2-.5-.3z"/></svg>Escribir por WhatsApp</a>
+      <a class="btn-sec" href="${mailto}">✉️ Hacer una solicitud por correo</a>
+    </div>`;
+  $('conversacion').appendChild(d);
+  bajar();
+  return d;
+}
+
+/* ---------- Conversación ---------- */
+const SALUDOS = /^(hola|buenas|buenos dias|buenas tardes|buenas noches|hey|que tal|saludos)\b/;
+const GRACIAS = /^(gracias|muchas gracias|mil gracias|ok gracias|listo gracias|perfecto|super|genial)\b/;
+const CUENTA = /(cuanto (cuesta|vale|cobran)|precio de lizto|planes? de lizto|mensualidad|suscripcion|renovar|mi factura de lizto|pagar lizto|cancelar (lizto|mi plan|la suscripcion))/;
+const HUMANO = /(asesor|humano|persona|agente|hablar con alguien|soporte|whatsapp|llamar|contactar|comunicarme)/;
+
+function escribiendo() {
+  const d = burbuja('ia', '');
+  d.innerHTML = '<span class="puntos" aria-label="Escribiendo"><span></span><span></span><span></span></span>';
+  bajar();
+  return d;
+}
+async function enviar(texto) {
+  const q = (texto ?? $('pregunta').value).trim();
+  if (!q) return;
+  $('pregunta').value = ''; ajustar();
+  $('sugerencias').hidden = true;
+  burbuja('yo', q);
+  const pensando = escribiendo();
+  $('btnEnviar').disabled = true;
+  await new Promise(r => setTimeout(r, 450 + Math.random() * 350));
+  pensando.remove();
+  $('btnEnviar').disabled = false;
+  const qn = norm(q).replace(/[¿?¡!.,]/g, '').trim();
+  const resultados = puntuar(q);
+
+  if (SALUDOS.test(qn) && palabras(q).length === 0) {
+    burbuja('ia', '¡Hola! 👋 Soy el asistente virtual de Lizto. Cuéntame qué necesitas hacer en el sistema, por ejemplo "¿cómo anulo una factura?" o "¿cómo agendo una cita?".');
+    return bajar();
+  }
+  if (GRACIAS.test(qn) && resultados.length === 0) {
+    burbuja('ia', '¡Con mucho gusto! 😊 Si te surge otra duda, aquí estoy.');
+    return bajar();
+  }
+  if (CUENTA.test(qn)) {
+    burbuja('ia', 'Los temas de planes, precios o facturación de tu cuenta con Lizto los atiende directamente nuestro equipo. Escríbenos y con gusto te ayudamos:');
+    tarjetaAyuda(q);
+    return;
+  }
+  if (HUMANO.test(qn) && (resultados.length === 0 || resultados[0].s < 4)) {
+    burbuja('ia', 'Claro, te comunico con nuestro equipo de soporte:');
+    tarjetaAyuda(q);
+    return;
+  }
+  if (!resultados.length || resultados[0].s < 2.2) {
+    burbuja('ia', 'No encontré información sobre eso en nuestras guías. 🙁 Puedes intentar con otras palabras, explorar los temas de arriba o escribirle a nuestro equipo:');
+    tarjetaAyuda(q);
+    return;
+  }
+  const [a, b] = resultados;
+  const claro = a.s >= 4 && (!b || a.s >= b.s * 1.35);
+  if (claro) {
+    responderGuia(a.r, q, resultados.slice(0, 4).map(x => x.r));
+  } else if (a.s >= 1.5) {
+    ofrecerOpciones('Encontré estas guías que pueden ayudarte. ¿Cuál se parece más a lo que necesitas?', resultados.slice(0, 4).map(x => x.r), q);
+  } else {
+    ofrecerOpciones('No estoy seguro de haber entendido. ¿Te refieres a alguna de estas?', resultados.slice(0, 3).map(x => x.r), q);
+  }
+}
+function ajustar() { const t = $('pregunta'); t.style.height = 'auto'; t.style.height = Math.min(t.scrollHeight, 140) + 'px'; }
+$('pregunta').addEventListener('input', ajustar);
+$('pregunta').addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); enviar(); } });
+$('btnEnviar').addEventListener('click', () => enviar());
+
+fetch('kb.json', { cache: 'no-cache' })
+  .then(r => r.json())
+  .then(kb => { BASE = kb; indexar(); pintarTemas(); })
+  .catch(() => { $('temas').innerHTML = '<span class="aviso">No se pudieron cargar las guías. Recarga la página.</span>'; });
+</script>
+</body>
+</html>
