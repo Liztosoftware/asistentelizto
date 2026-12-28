@@ -157,6 +157,85 @@ const PREGUNTAS_FRECUENTES = [
   '¿Cómo creo un producto?',
   '¿Cómo cambio mi contraseña?'
 ];
+/* Preguntas para aclarar cuando un tema tiene varios significados.
+   claves: palabras que activan la pregunta.
+   opciones: cada una con señales (palabras que ya la identifican) y las guías (ids de kb.json). */
+const ACLARACIONES = [
+  { claves: ['recordatorio', 'recordatorios', 'recordar', 'recordarle'],
+    pregunta: '¿Qué tipo de recordatorio quieres configurar?',
+    opciones: [
+      { txt: '📅 Recordatorio de una cita agendada (antes de la cita)', senales: ['cita', 'citas', 'reserva', 'reservas', 'agenda', 'agendada'], ids: ['reu-recordatorios-citas'] },
+      { txt: '🔁 Recordatorio para que el cliente vuelva (oportunidades)', senales: ['volver', 'vuelva', 'regrese', 'oportunidad', 'oportunidades', 'servicio', 'producto', 'retoque'], ids: ['kb-recordatorios-automaticos'] },
+      { txt: '⚠️ Los recordatorios no llegan o fallan', prioridad: true, senales: ['llegan', 'llega', 'envian', 'falla', 'error', 'funciona'], ayuda: true }
+    ] },
+  { claves: ['anular', 'anulo', 'cancelar', 'cancelo', 'eliminar', 'borrar', 'reversar'],
+    pregunta: '¿Qué necesitas anular?',
+    opciones: [
+      { txt: '🧾 Una factura electrónica', senales: ['electronica', 'dian', 'nota'], ids: ['kb-anular-factura-electronica'] },
+      { txt: '💵 Una venta normal (no electrónica)', senales: ['venta', 'transaccion', 'ticket', 'recibo'], ids: ['kb-anular-transaccion'] },
+      { txt: '🎁 Un bono vendido', senales: ['bono', 'bonos', 'gift'], ids: ['kb-anular-bono'] },
+      { txt: '↔️ Un movimiento de caja (gasto, retiro, anticipo)', senales: ['movimiento', 'gasto', 'retiro', 'egreso'], ids: ['kb-anular-movimiento-caja'] }
+    ] },
+  { claves: ['horario', 'horarios'],
+    pregunta: '¿El horario de qué quieres configurar?',
+    opciones: [
+      { txt: '🏠 El horario del negocio o sede', senales: ['sede', 'negocio', 'local', 'festivo', 'festivos'], ids: ['kb-horario-sede'] },
+      { txt: '💇 El horario de un especialista', senales: ['especialista', 'estilista', 'barbero', 'manicurista', 'turno'], ids: ['kb-horario-especialista'] },
+      { txt: '🗓️ En qué horas se puede reservar un servicio en línea', senales: ['servicio', 'linea', 'online'], ids: ['kb-horarios-por-servicio'] },
+      { txt: '🔐 Las horas en que un usuario puede ingresar a Lizto', senales: ['usuario', 'cajera', 'cajero', 'recepcionista', 'ingresar', 'acceso', 'entrar'], ids: ['reu-restringir-acceso-horario'] }
+    ] },
+  { claves: ['pago', 'pagos', 'pagar'], excluir: ['whatsapp', 'meta', 'lite', 'sms', 'mensajes', 'tarjeta de credito en meta'],
+    pregunta: '¿Sobre qué tipo de pago es tu pregunta?',
+    opciones: [
+      { txt: '💳 Cobrarle a un cliente con varios medios de pago', senales: ['mixto', 'dos', 'efectivo', 'tarjeta', 'nequi', 'cliente'], ids: ['kb-cobro-mixto'] },
+      { txt: '➕ Crear un nuevo medio de pago (Nequi, Daviplata…)', senales: ['nuevo', 'crear', 'agregar', 'metodo', 'medio', 'forma'], ids: ['kb-agregar-metodo-pago'] },
+      { txt: '💇 Pagarle a un especialista', senales: ['especialista', 'estilista', 'barbero', 'participacion', 'comision', 'nomina'], ids: ['kb-pago-especialista'] },
+      { txt: '🌐 Recibir pagos en línea (pasarela)', senales: ['linea', 'online', 'pasarela', 'wompi', 'epayco', 'mercado'], ids: ['kb-pasarelas-pago'] }
+    ] },
+  { claves: ['inventario', 'inventarios'],
+    pregunta: '¿Qué necesitas hacer con el inventario?',
+    opciones: [
+      { txt: '📋 Contar todo el inventario', senales: ['general', 'completo', 'todo', 'todos'], ids: ['kb-inventario-general'] },
+      { txt: '🔎 Contar solo una marca, línea o proveedor', senales: ['parcial', 'marca', 'linea', 'proveedor', 'categoria'], ids: ['kb-inventario-parcial'] },
+      { txt: '📊 Ver cuánto tengo en inventario', senales: ['saldo', 'ver', 'informe', 'cuanto', 'cuantos'], ids: ['kb-saldo-inventario'] },
+      { txt: '➕➖ Subir o bajar cantidades de productos', senales: ['aumentar', 'disminuir', 'ajustar', 'ajuste', 'subir', 'bajar'], ids: ['kb-ajuste-masivo-cantidades', 'kb-cantidad-producto'] }
+    ] },
+  { claves: ['bono', 'bonos'], excluir: ['abono', 'abonos', 'diferencia'],
+    pregunta: '¿Qué necesitas hacer con los bonos?',
+    opciones: [
+      { txt: '🎁 Vender o canjear un bono de regalo', senales: ['vender', 'venta', 'canjear', 'redimir', 'regalo', 'gift'], ids: ['kb-bonos-regalo'] },
+      { txt: '💰 Ver el saldo de los bonos', senales: ['saldo', 'ver', 'consultar', 'cuanto'], ids: ['kb-saldo-bonos', 'kb-bonos-redimidos'] },
+      { txt: '✏️ Editar o cambiar la fecha de vencimiento', senales: ['editar', 'vencimiento', 'vence', 'fecha', 'extender'], ids: ['kb-editar-bono', 'kb-vencimiento-bono'] },
+      { txt: '❌ Anular un bono', senales: ['anular', 'cancelar', 'eliminar'], ids: ['kb-anular-bono'] }
+    ] },
+  { claves: ['whatsapp', 'wpp', 'whats'], excluir: ['pago', 'tarjeta'],
+    pregunta: '¿Qué necesitas con WhatsApp?',
+    opciones: [
+      { txt: '🔗 Conectar mi número actual para enviar recordatorios (WhatsApp Lite)', senales: ['lite', 'qr', 'vincular', 'conectar', 'numero'], ids: ['kb-whatsapp-lite-v2'] },
+      { txt: '💬 Activar el chat oficial con Meta (WhatsApp API)', senales: ['api', 'meta', 'chat', 'crm', 'oficial'], ids: ['reu-whatsapp-api-requisitos', 'reu-whatsapp-lite-vs-api'] },
+      { txt: '🛒 Comprar paquetes de mensajes', senales: ['paquete', 'saldo', 'mensajes'], ids: ['kb-paquetes-whatsapp'] },
+      { txt: '⚠️ No envía, se desconectó o no sincroniza', prioridad: true, senales: ['envia', 'llegan', 'desconecto', 'sincroniza', 'falla', 'error', 'funciona'], ids: ['reu-whatsapp-lite-no-sincroniza'] }
+    ] },
+  { claves: ['comision', 'comisiones', 'participacion', 'participaciones'],
+    pregunta: '¿Qué necesitas sobre las comisiones?',
+    opciones: [
+      { txt: '👤 Una comisión diferente para un especialista', senales: ['diferente', 'distinta', 'especial', 'personalizada'], ids: ['kb-comision-diferente-especialista'] },
+      { txt: '👥 Repartir un servicio entre dos especialistas', senales: ['compartido', 'compartida', 'dos', 'auxiliar', 'colaborador', 'repartir'], ids: ['reu-comision-servicio-compartido'] },
+      { txt: '🧴 Cómo influyen los productos de consumo', senales: ['consumo', 'tinte', 'producto', 'productos'], ids: ['reu-comision-con-consumo'] },
+      { txt: '💸 Pagarle al especialista', senales: ['pagar', 'pago', 'liquidar'], ids: ['kb-pago-especialista'] },
+      { txt: '🔄 Corregir comisiones ya facturadas', senales: ['facturadas', 'corregir', 'actualizar', 'cambie'], ids: ['kb-actualizar-comisiones-facturadas'] }
+    ] },
+  { claves: ['electronica', 'dian'], excluir: ['nomina'],
+    pregunta: '¿Qué necesitas de la facturación electrónica?',
+    opciones: [
+      { txt: '🚀 Habilitarla por primera vez', senales: ['habilitar', 'habilitacion', 'activar', 'empezar', 'requisitos'], ids: ['reu-fe-requisitos', 'kb-habilitacion-fe-paso-1'] },
+      { txt: '🧾 Generar una factura electrónica', senales: ['generar', 'emitir'], ids: ['kb-fe-desde-caja', 'kb-fe-desde-ventas'] },
+      { txt: '⚙️ Que todas sean electrónicas o elegir cuáles', senales: ['todas', 'automatica', 'automaticamente', 'elegir', 'cuales'], ids: ['reu-facturacion-electronica-automatica'] },
+      { txt: '❌ Anular una factura electrónica', senales: ['anular', 'cancelar', 'nota'], ids: ['kb-anular-factura-electronica'] },
+      { txt: '📨 Reenviar o volver a generar una factura', senales: ['reenviar', 'enviar', 'rechazada', 'genero'], ids: ['kb-reenviar-factura-electronica'] },
+      { txt: '🔁 Cambiar la resolución', senales: ['resolucion', 'consecutivo', 'vencio'], ids: ['kb-cambio-resolucion-fe'] }
+    ] }
+];
 /* ========================================================= */
 
 let BASE = [];
@@ -307,7 +386,7 @@ const AL_AZAR = a => a[Math.floor(Math.random() * a.length)];
 function responderGuia(r, pregunta, otras = []) {
   const d = burbuja('ia', '');
   const intro = AL_AZAR(['¡Claro! Te explico: ', 'Con gusto te ayudo. ', 'Aquí tienes el paso a paso. ']);
-  d.innerHTML = '<strong>' + esc(r.t) + '</strong>\n\n' + esc(intro) + enlazar(r.m) + '<span class="fuente">📄 Guía oficial · ' + esc(r.c) + '</span>';
+  d.innerHTML = '<strong>' + esc(r.t) + '</strong>\n\n' + esc(intro) + enlazar(r.m) + '<span class="fuente">' + (r.f === 'reunion' ? '💬 Respuesta del equipo de soporte · ' : '📄 Guía oficial · ') + esc(r.c) + '</span>';
   const util = document.createElement('div'); util.className = 'util';
   util.innerHTML = '<span>¿Te sirvió esta respuesta?</span>';
   const si = document.createElement('button'); si.textContent = '👍 Sí';
@@ -367,6 +446,42 @@ function tarjetaAyuda(pregunta) {
   return d;
 }
 
+/* ---------- Aclaraciones ---------- */
+function buscarAclaracion(q) {
+  const ws0 = norm(q).split(/[^a-z0-9]+/).filter(Boolean);
+  const ws = new Set([...ws0, ...ws0.map(raiz)]);
+  const tiene = w => ws.has(norm(w)) || ws.has(raiz(norm(w)));
+  for (const a of ACLARACIONES) {
+    if (!a.claves.some(tiene)) continue;
+    if ((a.excluir || []).some(tiene)) continue;
+    const coinciden = a.opciones.filter(o => (o.senales || []).some(tiene));
+    return { a, coinciden };
+  }
+  return null;
+}
+function guiasDe(ids) { return (ids || []).map(id => BASE.find(r => r.id === id)).filter(Boolean); }
+function resolverOpcion(o, pregunta) {
+  if (o.ayuda) { burbuja('ia', 'Entiendo. Eso hay que revisarlo directamente en tu cuenta; nuestro equipo te ayuda:'); tarjetaAyuda(pregunta); return; }
+  const gs = guiasDe(o.ids);
+  if (gs.length === 1) responderGuia(gs[0], pregunta);
+  else if (gs.length > 1) ofrecerOpciones('Tengo estas guías sobre eso:', gs, pregunta);
+  else { burbuja('ia', 'No tengo una guía sobre eso todavía. Nuestro equipo te puede ayudar:'); tarjetaAyuda(pregunta); }
+}
+function preguntarAclaracion(a, pregunta) {
+  const d = burbuja('ia', a.pregunta);
+  const chips = document.createElement('div'); chips.className = 'chips';
+  a.opciones.forEach(o => {
+    const b = document.createElement('button'); b.className = 'chip-q'; b.textContent = o.txt;
+    b.onclick = () => { burbuja('yo', o.txt); resolverOpcion(o, pregunta); bajar(); };
+    chips.appendChild(b);
+  });
+  const otra = document.createElement('button'); otra.className = 'chip-q'; otra.textContent = 'Otra cosa';
+  otra.onclick = () => { burbuja('yo', 'Otra cosa'); burbuja('ia', 'Cuéntame con un poco más de detalle qué necesitas y lo busco. 😊'); bajar(); };
+  chips.appendChild(otra);
+  d.appendChild(chips);
+  bajar();
+}
+
 /* ---------- Conversación ---------- */
 const SALUDOS = /^(hola|buenas|buenos dias|buenas tardes|buenas noches|hey|que tal|saludos)\b/;
 const GRACIAS = /^(gracias|muchas gracias|mil gracias|ok gracias|listo gracias|perfecto|super|genial)\b/;
@@ -409,6 +524,14 @@ async function enviar(texto) {
   if (HUMANO.test(qn) && (resultados.length === 0 || resultados[0].s < 4)) {
     burbuja('ia', 'Claro, te comunico con nuestro equipo de soporte:');
     tarjetaAyuda(q);
+    return;
+  }
+  const acl = buscarAclaracion(q);
+  if (acl) {
+    const prio = acl.coinciden.find(o => o.prioridad);
+    if (prio) { resolverOpcion(prio, q); return; }
+    if (acl.coinciden.length === 1) { resolverOpcion(acl.coinciden[0], q); return; }
+    preguntarAclaracion(acl.a, q);
     return;
   }
   if (!resultados.length || resultados[0].s < 2.2) {
